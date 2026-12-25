@@ -1,0 +1,446 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>芯片杯足球联赛 · 赛程与积分榜</title>
+<style>
+:root{
+  --bg:#0e1116; --surface:#161b22; --surface2:#1c222b; --surface3:#222a35;
+  --border:#2a323d; --border2:#374151;
+  --text:#e6edf3; --muted:#8b98a8; --faint:#5c6877;
+  --green:#1f9d63; --green-bg:#123b2b; --green-bd:#1f6b47;
+  --green2:#177c4f; --green2-bg:#102c22;
+  --gain:#e0544e; --loss:#3ea87a; --draw:#d0a94a;
+  --accent:#4c8dff;
+  --radius:12px;
+}
+*{box-sizing:border-box;margin:0;padding:0}
+body{background:var(--bg);color:var(--text);font-family:-apple-system,BlinkMacSystemFont,"Segoe UI","PingFang SC","Microsoft YaHei",sans-serif;font-size:14px;line-height:1.5;-webkit-font-smoothing:antialiased;padding-bottom:60px}
+.wrap{max-width:960px;margin:0 auto;padding:0 16px}
+
+/* Header */
+header{padding:34px 0 22px;border-bottom:1px solid var(--border)}
+.eyebrow{display:flex;align-items:center;gap:8px;color:var(--accent);font-size:12px;font-weight:600;letter-spacing:.08em;text-transform:uppercase;margin-bottom:10px}
+.eyebrow .dot{width:7px;height:7px;border-radius:50%;background:var(--green);box-shadow:0 0 0 3px rgba(31,157,99,.18)}
+h1{font-size:28px;font-weight:700;letter-spacing:-.02em;margin-bottom:8px}
+.sub{color:var(--muted);font-size:13px}
+.sub b{color:var(--text);font-weight:600}
+.rule-pills{display:flex;flex-wrap:wrap;gap:8px;margin-top:16px}
+.pill{background:var(--surface2);border:1px solid var(--border);border-radius:999px;padding:5px 12px;font-size:12px;color:var(--muted)}
+.pill b{color:var(--text);font-weight:600}
+.pill.win b{color:var(--gain)} .pill.draw b{color:var(--draw)} .pill.lose b{color:var(--loss)}
+
+/* KPI */
+.kpis{display:grid;grid-template-columns:repeat(4,1fr);gap:12px;margin:22px 0}
+.kpi{background:var(--surface);border:1px solid var(--border);border-radius:var(--radius);padding:14px 16px}
+.kpi .lbl{font-size:12px;color:var(--muted);margin-bottom:6px}
+.kpi .val{font-size:24px;font-weight:700;letter-spacing:-.02em;font-variant-numeric:tabular-nums}
+.kpi .val small{font-size:12px;color:var(--muted);font-weight:400;margin-left:3px}
+
+/* Tabs */
+.tabs{display:flex;gap:4px;background:var(--surface);border:1px solid var(--border);border-radius:10px;padding:4px;margin-bottom:22px;position:sticky;top:0;z-index:20}
+.tab{flex:1;text-align:center;padding:9px 10px;border-radius:7px;cursor:pointer;color:var(--muted);font-size:13px;font-weight:500;transition:.15s;border:none;background:transparent;font-family:inherit}
+.tab:hover{color:var(--text)}
+.tab.active{background:var(--surface3);color:var(--text);box-shadow:inset 0 0 0 1px var(--border2)}
+
+/* Section */
+.section{margin-bottom:34px}
+.sec-head{display:flex;align-items:baseline;justify-content:space-between;margin-bottom:14px}
+.sec-title{font-size:17px;font-weight:600;display:flex;align-items:center;gap:9px}
+.sec-title .bar{width:3px;height:17px;border-radius:2px;background:var(--green)}
+.sec-note{font-size:12px;color:var(--muted)}
+
+/* Standings table - inspired by reference image */
+.table-card{background:var(--surface);border:1px solid var(--border);border-radius:var(--radius);overflow:hidden}
+table{width:100%;border-collapse:collapse;font-variant-numeric:tabular-nums}
+thead th{background:var(--surface2);color:var(--muted);font-size:12px;font-weight:500;text-align:center;padding:11px 6px;border-bottom:1px solid var(--border);white-space:nowrap}
+thead th:first-child{width:46px}
+thead th.team-col{text-align:left;padding-left:14px}
+tbody td{padding:0 6px;height:50px;text-align:center;border-bottom:1px solid rgba(42,50,61,.55);font-size:13px}
+tbody tr:last-child td{border-bottom:none}
+tbody tr{cursor:pointer;transition:background .15s}
+tbody tr:hover{filter:brightness(1.12)}
+.tb-rank{font-weight:700;font-size:14px}
+.tb-zone{font-size:10px;background:rgba(255,255,255,.16);padding:2px 6px;border-radius:4px;display:inline-block;margin-left:4px;vertical-align:middle;font-weight:500}
+.team-cell{display:flex;align-items:center;gap:10px;padding-left:14px}
+.badge{width:26px;height:26px;border-radius:7px;display:flex;align-items:center;justify-content:center;font-size:11px;font-weight:700;color:#fff;flex-shrink:0;letter-spacing:-.02em}
+.team-name{font-weight:500;text-align:left;white-space:nowrap}
+.gfga{color:var(--muted)}
+.gd{font-weight:500}
+.gd.pos{color:var(--gain)} .gd.neg{color:var(--loss)} .gd.zero{color:var(--muted)}
+.pts{font-weight:700;font-size:15px}
+/* green qualification zone (top 4) */
+tbody tr.qual{background:linear-gradient(90deg,var(--green-bg),var(--green2-bg))}
+tbody tr.qual td{border-bottom-color:rgba(31,107,71,.35)}
+tbody tr.qual .tb-rank{color:#5fe0a0}
+tbody tr.qual .team-name{color:#eafff4}
+tbody tr.qual .pts{color:#5fe0a0}
+tbody tr.qual .gfga,tbody tr.qual .gd.zero{color:#8fd8b6}
+tbody tr.rel{background:var(--surface)}
+tbody tr.sel{outline:1.5px solid var(--accent);outline-offset:-1.5px}
+.legend{display:flex;gap:16px;flex-wrap:wrap;margin-top:10px;font-size:12px;color:var(--muted)}
+.legend span{display:flex;align-items:center;gap:6px}
+.legend i{width:10px;height:10px;border-radius:3px;display:inline-block}
+
+/* Schedule */
+.day-group{margin-bottom:16px}
+.day-head{display:flex;align-items:center;gap:10px;margin-bottom:8px;padding:0 2px}
+.day-date{font-size:13px;font-weight:600;color:var(--text)}
+.day-week{font-size:12px;color:var(--muted)}
+.day-tag{font-size:11px;background:var(--surface2);border:1px solid var(--border);color:var(--muted);padding:2px 8px;border-radius:999px;margin-left:auto}
+.match-list{background:var(--surface);border:1px solid var(--border);border-radius:var(--radius);overflow:hidden}
+.match-row{display:grid;grid-template-columns:64px 1fr 92px 1fr;align-items:center;gap:8px;padding:12px 14px;border-bottom:1px solid var(--border);min-height:58px}
+.match-row:last-child{border-bottom:none}
+.match-row.hl{background:rgba(76,141,255,.09)}
+.venue{font-size:11px;color:var(--muted);background:var(--surface2);border:1px solid var(--border);padding:3px 7px;border-radius:5px;text-align:center;white-space:nowrap}
+.mteam{display:flex;align-items:center;gap:8px;font-size:13px;min-width:0}
+.mteam.right{justify-content:flex-end;text-align:right}
+.mteam .badge{width:22px;height:22px;font-size:10px;border-radius:6px}
+.mteam span{white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.mteam.win span{font-weight:600;color:var(--text)}
+.mteam.lose span{color:var(--muted)}
+.mteam.dim span{color:var(--muted)}
+.score{text-align:center;font-variant-numeric:tabular-nums;font-weight:700;font-size:15px;letter-spacing:.02em}
+.score .num{color:var(--text)}
+.score .dash{color:var(--faint);font-weight:400}
+.score .tbd{font-size:11px;font-weight:500;color:var(--faint);background:var(--surface2);padding:3px 8px;border-radius:5px}
+.ko-note{font-size:12px;color:var(--muted);padding:8px 14px;background:var(--surface2);border-bottom:1px solid var(--border)}
+.ko-note b{color:var(--accent);font-weight:600}
+
+/* Team cards */
+.team-grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(280px,1fr));gap:12px}
+.tcard{background:var(--surface);border:1px solid var(--border);border-radius:var(--radius);padding:16px}
+.tcard-top{display:flex;align-items:center;gap:11px;margin-bottom:14px}
+.tcard .badge{width:34px;height:34px;font-size:13px;border-radius:9px}
+.tcard h3{font-size:15px;font-weight:600}
+.tcard .tmeta{font-size:12px;color:var(--muted);margin-top:1px}
+.tcard .trank{margin-left:auto;font-size:12px;color:var(--muted);background:var(--surface2);border:1px solid var(--border);padding:3px 9px;border-radius:999px}
+.tcard .trank b{color:var(--text)}
+.tstats{display:grid;grid-template-columns:repeat(4,1fr);gap:6px;margin-bottom:14px}
+.tstat{background:var(--surface2);border-radius:8px;padding:8px 4px;text-align:center}
+.tstat .n{font-size:16px;font-weight:700;font-variant-numeric:tabular-nums}
+.tstat .k{font-size:11px;color:var(--muted);margin-top:2px}
+.tmatches{display:flex;flex-direction:column;gap:6px}
+.tmatch{display:flex;align-items:center;gap:8px;font-size:12px;padding:6px 9px;background:var(--surface2);border-radius:7px}
+.tmatch .res{width:20px;height:20px;border-radius:5px;display:flex;align-items:center;justify-content:center;font-size:11px;font-weight:700;flex-shrink:0}
+.res.W{background:rgba(224,84,78,.16);color:var(--gain)}
+.res.D{background:rgba(208,169,74,.16);color:var(--draw)}
+.res.L{background:rgba(62,168,122,.16);color:var(--loss)}
+.tmatch .opp{flex:1;color:var(--text)}
+.tmatch .opp small{color:var(--muted);margin-left:4px}
+.tmatch .sc{font-weight:600;font-variant-numeric:tabular-nums;color:var(--text);white-space:nowrap}
+.tmatch .dt{color:var(--faint);font-size:11px;width:34px;text-align:right}
+
+/* Dialogs / note */
+.note-box{background:var(--surface);border:1px solid var(--border);border-left:3px solid var(--accent);border-radius:8px;padding:12px 16px;font-size:12px;color:var(--muted);line-height:1.7;margin-top:14px}
+.note-box b{color:var(--text)}
+footer{margin-top:30px;padding-top:18px;border-top:1px solid var(--border);color:var(--faint);font-size:12px;display:flex;justify-content:space-between;flex-wrap:wrap;gap:8px}
+.hidden{display:none!important}
+
+@media(max-width:640px){
+  h1{font-size:22px}
+  .kpis{grid-template-columns:repeat(2,1fr)}
+  thead th{font-size:11px;padding:9px 3px}
+  tbody td{font-size:12px;padding:0 3px}
+  .team-cell{gap:6px;padding-left:8px}
+  .team-name{font-size:12px}
+  .badge{width:22px;height:22px;font-size:10px}
+  .match-row{grid-template-columns:52px 1fr 70px 1fr;gap:5px;padding:10px 8px}
+  .mteam span{font-size:11px}
+  .mteam .badge{display:none}
+  .sec-note{display:none}
+}
+</style>
+</head>
+<body>
+<div class="wrap">
+
+<header>
+  <div class="eyebrow"><span class="dot"></span>2026 芯片杯 · 足球联赛</div>
+  <h1>赛程与积分榜</h1>
+  <div class="sub">6 支队伍单循环，每队 5 场 · 赛期 <b>2026.12.21 – 2027.01.21</b> · 每周一、周四 <b>18:45–20:00</b> · 小组前 4 进半决赛</div>
+  <div class="rule-pills">
+    <span class="pill win">胜 <b>+3 分</b></span>
+    <span class="pill draw">平 <b>+1 分</b></span>
+    <span class="pill lose">负 <b>+0 分</b></span>
+    <span class="pill">排序 <b>积分 → 净胜球 → 进球</b></span>
+  </div>
+</header>
+
+<div class="kpis" id="kpis"></div>
+
+<div class="tabs">
+  <button class="tab active" data-tab="standings">积分榜</button>
+  <button class="tab" data-tab="schedule">赛程与结果</button>
+  <button class="tab" data-tab="teams">球队战绩</button>
+</div>
+
+<!-- 积分榜 -->
+<div class="section" id="tab-standings">
+  <div class="sec-head">
+    <div class="sec-title"><span class="bar"></span>小组积分榜</div>
+    <div class="sec-note" id="standings-note"></div>
+  </div>
+  <div class="table-card">
+    <table>
+      <thead>
+        <tr>
+          <th>#</th>
+          <th class="team-col">球队</th>
+          <th>赛</th>
+          <th>胜</th>
+          <th>平</th>
+          <th>负</th>
+          <th>进/失</th>
+          <th>净胜</th>
+          <th>积分</th>
+        </tr>
+      </thead>
+      <tbody id="standings-body"></tbody>
+    </table>
+  </div>
+  <div class="legend">
+    <span><i style="background:var(--green-bg);border:1px solid var(--green-bd)"></i>前 4 名 · 半决赛区</span>
+    <span><i style="background:var(--surface2);border:1px solid var(--border)"></i>未晋级</span>
+    <span>点击球队行可高亮其赛程与战绩</span>
+  </div>
+  <div class="note-box" id="standings-explain"></div>
+</div>
+
+<!-- 赛程与结果 -->
+<div class="section hidden" id="tab-schedule">
+  <div class="sec-head">
+    <div class="sec-title"><span class="bar"></span>完整赛程与比分</div>
+    <div class="sec-note">已完赛显示比分 · 未开赛标注「待进行」</div>
+  </div>
+  <div id="schedule-body"></div>
+</div>
+
+<!-- 球队战绩 -->
+<div class="section hidden" id="tab-teams">
+  <div class="sec-head">
+    <div class="sec-title"><span class="bar"></span>各队比分明细</div>
+    <div class="sec-note" id="teams-note"></div>
+  </div>
+  <div class="team-grid" id="teams-body"></div>
+</div>
+
+<footer>
+  <span>数据源：足球比赛.xlsx（比分） · 比赛赛程_A4.pdf（赛程）</span>
+  <span>积分规则：胜 3 / 平 1 / 负 0</span>
+</footer>
+
+</div>
+
+<script>
+const TEAMS = {
+  '寒武纪':      {short:'HWJ', color:'#c9453e'},
+  '昕原半导体':  {short:'XYZ', color:'#3a7bd5'},
+  '众星微&海光': {short:'ZXW', color:'#8b5cf6'},
+  '摩尔线程':    {short:'MTH', color:'#0ea5a0'},
+  '昆仑芯':      {short:'KLX', color:'#e08a2e'},
+  '燧原科技':    {short:'SYY', color:'#5a9e3b'}
+};
+const NAMES = Object.keys(TEAMS);
+
+// 已完赛结果（来自 Excel）
+const RESULTS = {
+  '12.21-1': [2,3],
+  '12.21-2': [3,1],
+  '12.24-1': [0,1],
+  '12.24-2': [0,2]
+};
+
+// 完整赛程（来自 PDF），alias 统一到 Excel 队名
+const SCHEDULE = [
+  {date:'12.21', week:'周一', tag:'小组赛 · 第1轮', matches:[
+    {court:'1号场', h:'昕原半导体', a:'寒武纪', key:'12.21-1', note:'PDF 记为 BANG FC'},
+    {court:'2号场', h:'众星微&海光', a:'昆仑芯', key:'12.21-2', note:'PDF 记为 众星微&海光联队'}
+  ]},
+  {date:'12.24', week:'周四', tag:'小组赛 · 第2轮', matches:[
+    {court:'1号场', h:'寒武纪', a:'燧原科技', key:'12.24-1'},
+    {court:'2号场', h:'昕原半导体', a:'摩尔线程', key:'12.24-2'}
+  ]},
+  {date:'12.28', week:'周一', tag:'小组赛 · 第3轮', matches:[
+    {court:'1号场', h:'昕原半导体', a:'众星微&海光'},
+    {court:'2号场', h:'寒武纪', a:'摩尔线程'}
+  ]},
+  {date:'12.30', week:'周三', tag:'小组赛 · 第4轮', matches:[
+    {court:'1号场', h:'昕原半导体', a:'燧原科技', note:'原定 12.31，调整至 12.30'},
+    {court:'2号场', h:'摩尔线程', a:'昆仑芯'}
+  ]},
+  {date:'01.04', week:'周一', tag:'小组赛 · 第5轮', matches:[
+    {court:'1号场', h:'摩尔线程', a:'燧原科技'},
+    {court:'2号场', h:'寒武纪', a:'众星微&海光'}
+  ]},
+  {date:'01.07', week:'周四', tag:'小组赛 · 第6轮', matches:[
+    {court:'1号场', h:'昆仑芯', a:'昕原半导体'},
+    {court:'2号场', h:'燧原科技', a:'众星微&海光'}
+  ]},
+  {date:'01.11', week:'周一', tag:'小组赛 · 第7轮', matches:[
+    {court:'1号场', h:'摩尔线程', a:'众星微&海光'},
+    {court:'2号场', h:'寒武纪', a:'昆仑芯'}
+  ]},
+  {date:'01.14', week:'周四', tag:'小组赛 · 第8轮', matches:[
+    {court:'1号场', h:'燧原科技', a:'昆仑芯'},
+    {court:'2号场', h:null, a:null, note:'场地空闲'}
+  ]},
+  {date:'01.18', week:'周一', tag:'淘汰赛 · 半决赛', ko:true, matches:[
+    {court:'1号场', h:'小组第1', a:'小组第4', ko:'半决赛一'},
+    {court:'2号场', h:'小组第2', a:'小组第3', ko:'半决赛二'}
+  ]},
+  {date:'01.21', week:'周四', tag:'淘汰赛 · 决赛日', ko:true, matches:[
+    {court:'1号场', h:'半决赛一胜者', a:'半决赛二胜者', ko:'决赛'},
+    {court:'2号场', h:'半决赛一负者', a:'半决赛二负者', ko:'三四名决赛'}
+  ]}
+];
+
+// 计算积分表
+function calcStandings(){
+  const st = {};
+  NAMES.forEach(t => st[t] = {p:0,w:0,d:0,l:0,gf:0,ga:0,pts:0,matches:[]});
+  SCHEDULE.forEach(day => {
+    if(day.ko) return;
+    day.matches.forEach(m => {
+      if(!m.h || !m.key || !RESULTS[m.key]) return;
+      const [g1,g2] = RESULTS[m.key];
+      const H = st[m.h], A = st[m.a];
+      H.p++; A.p++;
+      H.gf+=g1; H.ga+=g2; A.gf+=g2; A.ga+=g1;
+      let rh, ra;
+      if(g1>g2){H.w++;A.l++;H.pts+=3;rh='W';ra='L';}
+      else if(g1<g2){A.w++;H.l++;A.pts+=3;rh='L';ra='W';}
+      else{H.d++;A.d++;H.pts++;A.pts++;rh='D';ra='D';}
+      H.matches.push({r:rh,opp:m.a,gf:g1,ga:g2,date:day.date,home:true});
+      A.matches.push({r:ra,opp:m.h,gf:g2,ga:g1,date:day.date,home:false});
+    });
+  });
+  return Object.entries(st).sort((a,b)=>{
+    const A=a[1],B=b[1];
+    return (B.pts-A.pts) || ((B.gf-B.ga)-(A.gf-A.ga)) || (B.gf-A.gf) || a[0].localeCompare(b[0],'zh');
+  });
+}
+const STANDINGS = calcStandings();
+const RANK = {}; STANDINGS.forEach(([t],i)=>RANK[t]=i+1);
+
+function badge(t){
+  const d = TEAMS[t];
+  if(!d) return '';
+  return `<span class="badge" style="background:${d.color}">${d.short}</span>`;
+}
+
+let selected = null;
+
+function renderKpis(){
+  const played = Object.keys(RESULTS).length;
+  const goals = Object.values(RESULTS).reduce((s,[a,b])=>s+a+b,0);
+  const totalGroup = SCHEDULE.filter(d=>!d.ko).reduce((s,d)=>s+d.matches.filter(m=>m.h&&m.key).length,0);
+  document.getElementById('kpis').innerHTML = `
+    <div class="kpi"><div class="lbl">参赛队伍</div><div class="val">6<small>支</small></div></div>
+    <div class="kpi"><div class="lbl">已赛 / 小组赛总场次</div><div class="val">${played}<small>/ ${totalGroup} 场</small></div></div>
+    <div class="kpi"><div class="lbl">已进总进球</div><div class="val">${goals}<small>球</small></div></div>
+    <div class="kpi"><div class="lbl">当前榜首</div><div class="val" style="font-size:16px;padding-top:5px">${STANDINGS[0][0]} <small style="color:var(--green)">${STANDINGS[0][1].pts} 分</small></div></div>`;
+}
+
+function renderStandings(){
+  document.getElementById('standings-note').textContent = `已统计 ${Object.keys(RESULTS).length} 场 · 共 ${SCHEDULE.filter(d=>!d.ko).reduce((s,d)=>s+d.matches.filter(m=>m.h&&m.key).length,0)} 场小组赛`;
+  document.getElementById('standings-body').innerHTML = STANDINGS.map(([t,s],i)=>{
+    const gd = s.gf-s.ga;
+    const gdc = gd>0?'pos':gd<0?'neg':'zero';
+    const gdTxt = gd>0?'+'+gd:''+gd;
+    const qual = i<4;
+    return `<tr class="${qual?'qual':'rel'} ${selected===t?'sel':''}" data-team="${t}">
+      <td class="tb-rank">${i+1}</td>
+      <td><div class="team-cell">${badge(t)}<span class="team-name">${t}</span>${qual?'<span class="tb-zone">半决赛区</span>':''}</div></td>
+      <td>${s.p}</td><td>${s.w}</td><td>${s.d}</td><td>${s.l}</td>
+      <td class="gfga">${s.gf}/${s.ga}</td>
+      <td class="gd ${gdc}">${gdTxt}</td>
+      <td class="pts">${s.pts}</td>
+    </tr>`;
+  }).join('');
+  document.querySelectorAll('#standings-body tr').forEach(tr=>{
+    tr.onclick = ()=>{ selected = selected===tr.dataset.team?null:tr.dataset.team; renderAll(); };
+  });
+  document.getElementById('standings-explain').innerHTML =
+    `<b>队名对照：</b>PDF 赛程中的「BANG FC」即 Excel 中的「寒武纪」，「众星微&海光联队」即「众星微&海光」，本页已统一。<br>
+     <b>当前形势：</b>已完赛 4 场，4 支取胜球队同积 3 分，按净胜球与进球数分列前四；寒武纪已赛 2 场（1 胜 1 负），昕原半导体两连败。剩余 11 场小组赛将决定最终排名。<br>
+     <b>赛程调整：</b>原 12.31 两场（昕原半导体 vs 燧原科技、摩尔线程 vs 昆仑芯）已提前至 <b>12.30 周三</b>；半决赛改为交叉对阵：<b>小组第1 vs 小组第4</b>、<b>小组第2 vs 小组第3</b>。`;
+}
+
+function renderSchedule(){
+  const html = SCHEDULE.map(day=>{
+    let rows = '';
+    day.matches.forEach(m=>{
+      if(!m.h){
+        rows += `<div class="match-row"><span class="venue">${m.court}</span><span></span><div class="score"><span class="tbd">${m.note||'空闲'}</span></div><span></span></div>`;
+        return;
+      }
+      const isKo = !!day.ko;
+      const res = !isKo && m.key ? RESULTS[m.key] : null;
+      let hCls='', aCls='', scoreHtml='';
+      if(res){
+        const [g1,g2]=res;
+        hCls = g1>g2?'win':g1<g2?'lose':'';
+        aCls = g2>g1?'win':g2<g1?'lose':'';
+        scoreHtml = `<span class="num">${g1}</span> <span class="dash">:</span> <span class="num">${g2}</span>`;
+      } else {
+        hCls = aCls = 'dim';
+        scoreHtml = `<span class="tbd">${isKo?(m.ko||'待进行'):'待进行'}</span>`;
+      }
+      const hl = (selected && (m.h===selected || m.a===selected)) ? ' hl' : '';
+      const note = m.note ? `<div class="ko-note">注：${m.note}</div>` : '';
+      rows += `<div class="match-row${hl}">
+        <span class="venue">${m.court}</span>
+        <div class="mteam ${hCls}">${badge(m.h)}<span>${m.h}</span></div>
+        <div class="score">${scoreHtml}</div>
+        <div class="mteam right ${aCls}"><span>${m.a}</span>${badge(m.a)}</div>
+      </div>${note}`;
+    });
+    return `<div class="day-group">
+      <div class="day-head"><span class="day-date">${day.date}</span><span class="day-week">${day.week}</span><span class="day-tag">${day.tag}</span></div>
+      <div class="match-list">${rows}</div>
+    </div>`;
+  }).join('');
+  document.getElementById('schedule-body').innerHTML = html;
+}
+
+function renderTeams(){
+  document.getElementById('teams-note').textContent = `已完赛 ${Object.keys(RESULTS).length} 场 · 每队列出已赛场次比分`;
+  document.getElementById('teams-body').innerHTML = STANDINGS.map(([t,s],i)=>{
+    const gd = s.gf-s.ga;
+    const matchesHtml = s.matches.length ? s.matches.map(m=>
+      `<div class="tmatch">
+        <span class="res ${m.r}">${m.r}</span>
+        <span class="opp">${m.home?'vs':'@'} ${m.opp}<small>${m.date}</small></span>
+        <span class="sc">${m.gf} : ${m.ga}</span>
+      </div>`).join('') : `<div class="tmatch" style="color:var(--faint)">暂无已完赛记录</div>`;
+    return `<div class="tcard" style="${selected===t?'border-color:var(--accent)':''}">
+      <div class="tcard-top">${badge(t)}<div><h3>${t}</h3><div class="tmeta">进 ${s.gf} · 失 ${s.ga} · 净胜 ${gd>0?'+'+gd:gd}</div></div>
+        <span class="trank">第 <b>${i+1}</b> 名</span></div>
+      <div class="tstats">
+        <div class="tstat"><div class="n">${s.p}</div><div class="k">赛</div></div>
+        <div class="tstat"><div class="n" style="color:var(--gain)">${s.w}</div><div class="k">胜</div></div>
+        <div class="tstat"><div class="n" style="color:var(--draw)">${s.d}</div><div class="k">平</div></div>
+        <div class="tstat"><div class="n" style="color:var(--loss)">${s.l}</div><div class="k">负</div></div>
+      </div>
+      <div class="tmatches">${matchesHtml}</div>
+    </div>`;
+  }).join('');
+}
+
+function renderAll(){ renderKpis(); renderStandings(); renderSchedule(); renderTeams(); }
+
+document.querySelectorAll('.tab').forEach(btn=>{
+  btn.onclick = ()=>{
+    document.querySelectorAll('.tab').forEach(b=>b.classList.remove('active'));
+    btn.classList.add('active');
+    ['standings','schedule','teams'].forEach(k=>{
+      document.getElementById('tab-'+k).classList.toggle('hidden', k!==btn.dataset.tab);
+    });
+  };
+});
+renderAll();
+</script>
+</body>
+</html>
