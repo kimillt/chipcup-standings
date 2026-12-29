@@ -52,7 +52,7 @@ h1{font-size:28px;font-weight:700;letter-spacing:-.02em;margin-bottom:8px}
 .sec-note{font-size:12px;color:var(--muted)}
 
 /* Standings table - inspired by reference image */
-.table-card{background:var(--surface);border:1px solid var(--border);border-radius:var(--radius);overflow:hidden}
+.table-card{background:var(--surface);border:1px solid var(--border);border-radius:var(--radius);overflow-x:auto;overflow-y:hidden;-webkit-overflow-scrolling:touch}
 table{width:100%;border-collapse:collapse;font-variant-numeric:tabular-nums}
 thead th{background:var(--surface2);color:var(--muted);font-size:12px;font-weight:500;text-align:center;padding:11px 6px;border-bottom:1px solid var(--border);white-space:nowrap}
 thead th:first-child{width:46px}
@@ -139,14 +139,15 @@ footer{margin-top:30px;padding-top:18px;border-top:1px solid var(--border);color
 .hidden{display:none!important}
 
 @media(max-width:640px){
+  .wrap{padding:0 12px}
   h1{font-size:22px}
-  .kpis{grid-template-columns:repeat(2,1fr)}
-  thead th{font-size:11px;padding:9px 3px}
-  tbody td{font-size:12px;padding:0 3px}
-  .team-cell{gap:6px;padding-left:8px}
-  .team-name{font-size:12px}
-  .badge{width:22px;height:22px;font-size:10px}
-  .match-row{grid-template-columns:52px 1fr 70px 1fr;gap:5px;padding:10px 8px}
+  .kpis{grid-template-columns:repeat(2,1fr);gap:10px}
+  thead th{font-size:10.5px;padding:9px 2px}
+  tbody td{font-size:12px;padding:0 2px;height:46px}
+  .team-cell{gap:5px;padding-left:6px}
+  .team-cell .badge{display:none}
+  .team-name{font-size:11.5px}
+  .match-row{grid-template-columns:46px 1fr 58px 1fr;gap:4px;padding:10px 8px}
   .mteam span{font-size:11px}
   .mteam .badge{display:none}
   .sec-note{display:none}
