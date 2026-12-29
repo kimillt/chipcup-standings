@@ -83,26 +83,22 @@ tbody tr.sel{outline:1.5px solid var(--accent);outline-offset:-1.5px}
 .legend span{display:flex;align-items:center;gap:6px}
 .legend i{width:10px;height:10px;border-radius:3px;display:inline-block}
 
-/* Standings + Scorers side-by-side */
-.board-grid{display:grid;grid-template-columns:minmax(0,1fr) 296px;gap:16px;align-items:start}
-.scorer-card{background:var(--surface);border:1px solid var(--border);border-radius:var(--radius);overflow:hidden}
-.scorer-head{padding:12px 15px;background:var(--surface2);border-bottom:1px solid var(--border);display:flex;align-items:center;gap:8px}
-.scorer-head .bar{width:3px;height:15px;border-radius:2px;background:var(--gain)}
-.scorer-head h3{font-size:14px;font-weight:600}
-.scorer-head .sh-note{margin-left:auto;font-size:11px;color:var(--muted)}
-.scorer-list{padding:6px 0}
-.scorer-row{display:flex;align-items:center;gap:9px;padding:8px 14px;border-bottom:1px solid rgba(42,50,61,.5)}
-.scorer-row:last-child{border-bottom:none}
-.scorer-rank{width:20px;text-align:center;font-size:12px;font-weight:700;color:var(--muted);flex-shrink:0}
+/* Scorers table */
+.scorer-table thead th:nth-child(4){text-align:left;padding-left:14px}
+.scorer-table thead th:last-child{width:90px}
+.scorer-rank{font-weight:700;font-size:14px;color:var(--muted)}
 .scorer-row.top3 .scorer-rank{color:var(--gain)}
-.scorer-rank.medal{background:rgba(224,84,78,.16);border-radius:5px;height:20px;line-height:20px}
-.scorer-info{flex:1;min-width:0}
-.scorer-name{font-size:13px;font-weight:600;color:var(--text);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
-.scorer-name small{font-size:10px;color:var(--muted);font-weight:400;margin-left:4px}
-.scorer-team{font-size:10px;color:var(--faint);margin-top:1px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
-.scorer-goals{font-size:17px;font-weight:700;color:var(--gain);font-variant-numeric:tabular-nums;flex-shrink:0}
-.scorer-goals small{font-size:10px;color:var(--muted);font-weight:400;margin-left:2px}
-.scorer-foot{padding:9px 14px;background:var(--surface2);border-top:1px solid var(--border);font-size:11px;color:var(--muted);line-height:1.6}
+.scorer-rank.medal{background:rgba(224,84,78,.16);border-radius:5px;padding:3px 0;display:inline-block;width:26px}
+.scorer-cell{display:flex;align-items:center;gap:8px;padding-left:14px}
+.scorer-name{font-weight:600;font-size:13px;color:var(--text);white-space:nowrap}
+.scorer-name small{font-size:11px;color:var(--muted);font-weight:400;margin-left:5px}
+.scorer-team-cell{display:flex;align-items:center;gap:7px;justify-content:center;white-space:nowrap}
+.scorer-team-cell .team-name{font-size:12px;color:var(--muted)}
+.scorer-by{text-align:left;padding-left:14px;font-size:12px;color:var(--muted);white-space:nowrap}
+.scorer-by b{color:var(--text);font-weight:600;margin-right:3px}
+.scorer-goals{font-size:17px;font-weight:700;color:var(--gain);font-variant-numeric:tabular-nums}
+.scorer-goals small{font-size:11px;color:var(--muted);font-weight:400;margin-left:2px}
+.scorer-row.top3 .scorer-name{color:#ffd7d5}
 
 /* Schedule */
 .day-group{margin-bottom:16px}
@@ -159,15 +155,14 @@ tbody tr.sel{outline:1.5px solid var(--accent);outline-offset:-1.5px}
 footer{margin-top:30px;padding-top:18px;border-top:1px solid var(--border);color:var(--faint);font-size:12px;display:flex;justify-content:space-between;flex-wrap:wrap;gap:8px}
 .hidden{display:none!important}
 
-@media(max-width:900px){
-  .board-grid{grid-template-columns:1fr}
-}
 @media(max-width:640px){
   .wrap{padding:0 12px}
   h1{font-size:22px}
   .kpis{grid-template-columns:repeat(2,1fr);gap:10px}
-  .scorer-head{padding:10px 12px}
-  .scorer-row{padding:7px 11px}
+  .scorer-cell{padding-left:8px;gap:5px}
+  .scorer-by{padding-left:8px;font-size:11px}
+  .scorer-team-cell .badge{display:none}
+  .scorer-team-cell .team-name{font-size:11px}
   thead th{font-size:10.5px;padding:9px 2px}
   tbody td{font-size:12px;padding:0 2px;height:46px}
   .team-cell{gap:5px;padding-left:6px}
@@ -199,6 +194,7 @@ footer{margin-top:30px;padding-top:18px;border-top:1px solid var(--border);color
 
 <div class="tabs">
   <button class="tab active" data-tab="standings">积分榜</button>
+  <button class="tab" data-tab="scorers">射手榜</button>
   <button class="tab" data-tab="schedule">赛程与结果</button>
   <button class="tab" data-tab="teams">球队战绩</button>
 </div>
@@ -209,39 +205,53 @@ footer{margin-top:30px;padding-top:18px;border-top:1px solid var(--border);color
     <div class="sec-title"><span class="bar"></span>小组积分榜</div>
     <div class="sec-note" id="standings-note"></div>
   </div>
-  <div class="board-grid">
-    <div>
-      <div class="table-card">
-        <table>
-          <thead>
-            <tr>
-              <th>#</th>
-              <th class="team-col">球队</th>
-              <th>赛</th>
-              <th>胜</th>
-              <th>平</th>
-              <th>负</th>
-              <th>进/失</th>
-              <th>净胜</th>
-              <th>积分</th>
-            </tr>
-          </thead>
-          <tbody id="standings-body"></tbody>
-        </table>
-      </div>
-      <div class="legend">
-        <span><i style="background:var(--green-bg);border:1px solid var(--green-bd)"></i>前 4 名 · 半决赛区</span>
-        <span><i style="background:var(--surface2);border:1px solid var(--border)"></i>未晋级</span>
-        <span>点击球队行可高亮其赛程与战绩</span>
-      </div>
-    </div>
-    <div class="scorer-card">
-      <div class="scorer-head"><span class="bar"></span><h3>射手榜 · 进球球员</h3><span class="sh-note" id="scorer-note"></span></div>
-      <div class="scorer-list" id="scorer-body"></div>
-      <div class="scorer-foot" id="scorer-foot"></div>
-    </div>
+  <div class="table-card">
+    <table>
+      <thead>
+        <tr>
+          <th>#</th>
+          <th class="team-col">球队</th>
+          <th>赛</th>
+          <th>胜</th>
+          <th>平</th>
+          <th>负</th>
+          <th>进/失</th>
+          <th>净胜</th>
+          <th>积分</th>
+        </tr>
+      </thead>
+      <tbody id="standings-body"></tbody>
+    </table>
+  </div>
+  <div class="legend">
+    <span><i style="background:var(--green-bg);border:1px solid var(--green-bd)"></i>前 4 名 · 半决赛区</span>
+    <span><i style="background:var(--surface2);border:1px solid var(--border)"></i>未晋级</span>
+    <span>点击球队行可高亮其赛程与战绩</span>
   </div>
   <div class="note-box" id="standings-explain"></div>
+</div>
+
+<!-- 射手榜 -->
+<div class="section hidden" id="tab-scorers">
+  <div class="sec-head">
+    <div class="sec-title"><span class="bar"></span>射手榜 · 进球球员</div>
+    <div class="sec-note" id="scorer-note"></div>
+  </div>
+  <div class="table-card">
+    <table class="scorer-table">
+      <thead>
+        <tr>
+          <th>#</th>
+          <th class="team-col">球员</th>
+          <th>球队</th>
+          <th>逐场进球</th>
+          <th>进球</th>
+        </tr>
+      </thead>
+      <tbody id="scorer-body"></tbody>
+    </table>
+  </div>
+  <div class="note-box" id="scorer-foot"></div>
 </div>
 
 <!-- 赛程与结果 -->
@@ -422,21 +432,20 @@ function renderScorers(){
   const sorted = [...SCORERS].sort((a,b)=>b.goals-a.goals || a.name.localeCompare(b.name,'zh'));
   const named = sorted.reduce((s,p)=>s+p.goals,0);
   const totalGoals = Object.values(RESULTS).reduce((s,[a,b])=>s+a+b,0);
-  document.getElementById('scorer-note').textContent = `已登记 ${named} 球`;
+  document.getElementById('scorer-note').textContent = `已登记 ${named} / ${totalGoals} 球 · ${sorted.length} 名球员`;
   document.getElementById('scorer-body').innerHTML = sorted.map((p,i)=>{
     const top = i<3;
-    const by = p.by.map(([d,g])=>`${d} ${g}球`).join(' · ');
-    return `<div class="scorer-row${top?' top3':''}">
-      <span class="scorer-rank${top?' medal':''}">${i+1}</span>
-      <div class="scorer-info">
-        <div class="scorer-name">${p.name}${p.num?' <small>'+p.num+'</small>':''}</div>
-        <div class="scorer-team">${p.team} · ${by}</div>
-      </div>
-      <span class="scorer-goals">${p.goals}<small>球</small></span>
-    </div>`;
+    const by = p.by.map(([d,g])=>`${d} <b>${g}</b>`).join(' · ');
+    return `<tr class="scorer-row${top?' top3':''}">
+      <td class="scorer-rank${top?' medal':''}">${i+1}</td>
+      <td><div class="scorer-cell"><span class="scorer-name">${p.name}${p.num?' <small>'+p.num+'</small>':''}</span></div></td>
+      <td><div class="scorer-team-cell">${badge(p.team)}<span class="team-name">${p.team}</span></div></td>
+      <td class="scorer-by">${by}</td>
+      <td class="scorer-goals">${p.goals}<small>球</small></td>
+    </tr>`;
   }).join('');
   document.getElementById('scorer-foot').innerHTML =
-    `得分王：<b>${sorted[0].name}</b>（${sorted[0].goals} 球） · 已登记 ${named}/${totalGoals} 球，另有 ${totalGoals-named} 球未记录进球球员（12.21 众星微&海光第 1 球、12.21 昆仑芯 22 号、12.24 燧原科技 1 球）。`;
+    `<b>说明：</b>得分王 <b>${sorted[0].name}</b>（${sorted[0].goals} 球）。已登记 ${named}/${totalGoals} 球，另有 ${totalGoals-named} 球未记录进球球员：12.21 众星微&海光第 1 球、12.21 昆仑芯 22 号（仅记号码）、12.24 燧原科技 1 球。补齐后我再更新。`;
 }
 
 function renderSchedule(){
@@ -506,7 +515,7 @@ document.querySelectorAll('.tab').forEach(btn=>{
   btn.onclick = ()=>{
     document.querySelectorAll('.tab').forEach(b=>b.classList.remove('active'));
     btn.classList.add('active');
-    ['standings','schedule','teams'].forEach(k=>{
+    ['standings','scorers','schedule','teams'].forEach(k=>{
       document.getElementById('tab-'+k).classList.toggle('hidden', k!==btn.dataset.tab);
     });
   };
