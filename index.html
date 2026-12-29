@@ -84,21 +84,25 @@ tbody tr.sel{outline:1.5px solid var(--accent);outline-offset:-1.5px}
 .legend i{width:10px;height:10px;border-radius:3px;display:inline-block}
 
 /* Scorers table */
-.scorer-table thead th:nth-child(4){text-align:left;padding-left:14px}
-.scorer-table thead th:last-child{width:90px}
+.scorer-table thead th:last-child{width:100px}
 .scorer-rank{font-weight:700;font-size:14px;color:var(--muted)}
-.scorer-row.top3 .scorer-rank{color:var(--gain)}
-.scorer-rank.medal{background:rgba(224,84,78,.16);border-radius:5px;padding:3px 0;display:inline-block;width:26px}
+.scorer-rank.medal{background:rgba(95,224,160,.16);border-radius:5px;padding:3px 0;display:inline-block;width:26px}
 .scorer-cell{display:flex;align-items:center;gap:8px;padding-left:14px}
 .scorer-name{font-weight:600;font-size:13px;color:var(--text);white-space:nowrap}
 .scorer-name small{font-size:11px;color:var(--muted);font-weight:400;margin-left:5px}
 .scorer-team-cell{display:flex;align-items:center;gap:7px;justify-content:center;white-space:nowrap}
 .scorer-team-cell .team-name{font-size:12px;color:var(--muted)}
-.scorer-by{text-align:left;padding-left:14px;font-size:12px;color:var(--muted);white-space:nowrap}
-.scorer-by b{color:var(--text);font-weight:600;margin-right:3px}
 .scorer-goals{font-size:17px;font-weight:700;color:var(--gain);font-variant-numeric:tabular-nums}
 .scorer-goals small{font-size:11px;color:var(--muted);font-weight:400;margin-left:2px}
-.scorer-row.top3 .scorer-name{color:#ffd7d5}
+/* top 3 highlight - same style as standings top 4 */
+tbody tr.scorer-row.top3{background:linear-gradient(90deg,var(--green-bg),var(--green2-bg))}
+tbody tr.scorer-row.top3 td{border-bottom-color:rgba(31,107,71,.35)}
+.scorer-row.top3 .scorer-rank{color:#5fe0a0}
+.scorer-row.top3 .scorer-name{color:#eafff4}
+.scorer-row.top3 .scorer-name small{color:#8fd8b6}
+.scorer-row.top3 .scorer-team-cell .team-name{color:#8fd8b6}
+.scorer-row.top3 .scorer-goals{color:#5fe0a0}
+.scorer-row.top3 .scorer-goals small{color:#8fd8b6}
 
 /* Schedule */
 .day-group{margin-bottom:16px}
@@ -160,7 +164,6 @@ footer{margin-top:30px;padding-top:18px;border-top:1px solid var(--border);color
   h1{font-size:22px}
   .kpis{grid-template-columns:repeat(2,1fr);gap:10px}
   .scorer-cell{padding-left:8px;gap:5px}
-  .scorer-by{padding-left:8px;font-size:11px}
   .scorer-team-cell .badge{display:none}
   .scorer-team-cell .team-name{font-size:11px}
   thead th{font-size:10.5px;padding:9px 2px}
@@ -244,12 +247,15 @@ footer{margin-top:30px;padding-top:18px;border-top:1px solid var(--border);color
           <th>#</th>
           <th class="team-col">球员</th>
           <th>球队</th>
-          <th>逐场进球</th>
           <th>进球</th>
         </tr>
       </thead>
       <tbody id="scorer-body"></tbody>
     </table>
+  </div>
+  <div class="legend">
+    <span><i style="background:var(--green-bg);border:1px solid var(--green-bd)"></i>前 3 名（含并列）· 射手榜高亮</span>
+    <span>按进球数排序，同球数按姓名</span>
   </div>
   <div class="note-box" id="scorer-foot"></div>
 </div>
@@ -433,14 +439,13 @@ function renderScorers(){
   const named = sorted.reduce((s,p)=>s+p.goals,0);
   const totalGoals = Object.values(RESULTS).reduce((s,[a,b])=>s+a+b,0);
   document.getElementById('scorer-note').textContent = `已登记 ${named} / ${totalGoals} 球 · ${sorted.length} 名球员`;
+  const cutoff = sorted[Math.min(2, sorted.length-1)].goals;
   document.getElementById('scorer-body').innerHTML = sorted.map((p,i)=>{
-    const top = i<3;
-    const by = p.by.map(([d,g])=>`${d} <b>${g}</b>`).join(' · ');
+    const top = p.goals >= cutoff;
     return `<tr class="scorer-row${top?' top3':''}">
       <td class="scorer-rank${top?' medal':''}">${i+1}</td>
       <td><div class="scorer-cell"><span class="scorer-name">${p.name}${p.num?' <small>'+p.num+'</small>':''}</span></div></td>
       <td><div class="scorer-team-cell">${badge(p.team)}<span class="team-name">${p.team}</span></div></td>
-      <td class="scorer-by">${by}</td>
       <td class="scorer-goals">${p.goals}<small>球</small></td>
     </tr>`;
   }).join('');
