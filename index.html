@@ -83,6 +83,27 @@ tbody tr.sel{outline:1.5px solid var(--accent);outline-offset:-1.5px}
 .legend span{display:flex;align-items:center;gap:6px}
 .legend i{width:10px;height:10px;border-radius:3px;display:inline-block}
 
+/* Standings + Scorers side-by-side */
+.board-grid{display:grid;grid-template-columns:minmax(0,1fr) 296px;gap:16px;align-items:start}
+.scorer-card{background:var(--surface);border:1px solid var(--border);border-radius:var(--radius);overflow:hidden}
+.scorer-head{padding:12px 15px;background:var(--surface2);border-bottom:1px solid var(--border);display:flex;align-items:center;gap:8px}
+.scorer-head .bar{width:3px;height:15px;border-radius:2px;background:var(--gain)}
+.scorer-head h3{font-size:14px;font-weight:600}
+.scorer-head .sh-note{margin-left:auto;font-size:11px;color:var(--muted)}
+.scorer-list{padding:6px 0}
+.scorer-row{display:flex;align-items:center;gap:9px;padding:8px 14px;border-bottom:1px solid rgba(42,50,61,.5)}
+.scorer-row:last-child{border-bottom:none}
+.scorer-rank{width:20px;text-align:center;font-size:12px;font-weight:700;color:var(--muted);flex-shrink:0}
+.scorer-row.top3 .scorer-rank{color:var(--gain)}
+.scorer-rank.medal{background:rgba(224,84,78,.16);border-radius:5px;height:20px;line-height:20px}
+.scorer-info{flex:1;min-width:0}
+.scorer-name{font-size:13px;font-weight:600;color:var(--text);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.scorer-name small{font-size:10px;color:var(--muted);font-weight:400;margin-left:4px}
+.scorer-team{font-size:10px;color:var(--faint);margin-top:1px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.scorer-goals{font-size:17px;font-weight:700;color:var(--gain);font-variant-numeric:tabular-nums;flex-shrink:0}
+.scorer-goals small{font-size:10px;color:var(--muted);font-weight:400;margin-left:2px}
+.scorer-foot{padding:9px 14px;background:var(--surface2);border-top:1px solid var(--border);font-size:11px;color:var(--muted);line-height:1.6}
+
 /* Schedule */
 .day-group{margin-bottom:16px}
 .day-head{display:flex;align-items:center;gap:10px;margin-bottom:8px;padding:0 2px}
@@ -138,10 +159,15 @@ tbody tr.sel{outline:1.5px solid var(--accent);outline-offset:-1.5px}
 footer{margin-top:30px;padding-top:18px;border-top:1px solid var(--border);color:var(--faint);font-size:12px;display:flex;justify-content:space-between;flex-wrap:wrap;gap:8px}
 .hidden{display:none!important}
 
+@media(max-width:900px){
+  .board-grid{grid-template-columns:1fr}
+}
 @media(max-width:640px){
   .wrap{padding:0 12px}
   h1{font-size:22px}
   .kpis{grid-template-columns:repeat(2,1fr);gap:10px}
+  .scorer-head{padding:10px 12px}
+  .scorer-row{padding:7px 11px}
   thead th{font-size:10.5px;padding:9px 2px}
   tbody td{font-size:12px;padding:0 2px;height:46px}
   .team-cell{gap:5px;padding-left:6px}
@@ -183,28 +209,37 @@ footer{margin-top:30px;padding-top:18px;border-top:1px solid var(--border);color
     <div class="sec-title"><span class="bar"></span>小组积分榜</div>
     <div class="sec-note" id="standings-note"></div>
   </div>
-  <div class="table-card">
-    <table>
-      <thead>
-        <tr>
-          <th>#</th>
-          <th class="team-col">球队</th>
-          <th>赛</th>
-          <th>胜</th>
-          <th>平</th>
-          <th>负</th>
-          <th>进/失</th>
-          <th>净胜</th>
-          <th>积分</th>
-        </tr>
-      </thead>
-      <tbody id="standings-body"></tbody>
-    </table>
-  </div>
-  <div class="legend">
-    <span><i style="background:var(--green-bg);border:1px solid var(--green-bd)"></i>前 4 名 · 半决赛区</span>
-    <span><i style="background:var(--surface2);border:1px solid var(--border)"></i>未晋级</span>
-    <span>点击球队行可高亮其赛程与战绩</span>
+  <div class="board-grid">
+    <div>
+      <div class="table-card">
+        <table>
+          <thead>
+            <tr>
+              <th>#</th>
+              <th class="team-col">球队</th>
+              <th>赛</th>
+              <th>胜</th>
+              <th>平</th>
+              <th>负</th>
+              <th>进/失</th>
+              <th>净胜</th>
+              <th>积分</th>
+            </tr>
+          </thead>
+          <tbody id="standings-body"></tbody>
+        </table>
+      </div>
+      <div class="legend">
+        <span><i style="background:var(--green-bg);border:1px solid var(--green-bd)"></i>前 4 名 · 半决赛区</span>
+        <span><i style="background:var(--surface2);border:1px solid var(--border)"></i>未晋级</span>
+        <span>点击球队行可高亮其赛程与战绩</span>
+      </div>
+    </div>
+    <div class="scorer-card">
+      <div class="scorer-head"><span class="bar"></span><h3>射手榜 · 进球球员</h3><span class="sh-note" id="scorer-note"></span></div>
+      <div class="scorer-list" id="scorer-body"></div>
+      <div class="scorer-foot" id="scorer-foot"></div>
+    </div>
   </div>
   <div class="note-box" id="standings-explain"></div>
 </div>
@@ -250,8 +285,22 @@ const RESULTS = {
   '12.21-1': [2,3],
   '12.21-2': [3,1],
   '12.24-1': [0,1],
-  '12.24-2': [0,2]
+  '12.24-2': [0,2],
+  '12.28-1': [2,6],
+  '12.28-2': [1,2]
 };
+
+// 射手榜（进球球员名单，按进球数排序）
+const SCORERS = [
+  {name:'周健',   num:'19号', team:'昕原半导体',  goals:4, by:[['12.21',2],['12.28',2]]},
+  {name:'马一鸣', num:'28号', team:'寒武纪',      goals:3, by:[['12.21',3]]},
+  {name:'吴永祺', num:'24号', team:'众星微&海光', goals:3, by:[['12.21',1],['12.28',2]]},
+  {name:'孙杰',   num:'10号', team:'众星微&海光', goals:3, by:[['12.21',1],['12.28',2]]},
+  {name:'王承成', num:'',     team:'众星微&海光', goals:2, by:[['12.28',2]]},
+  {name:'彭子轩', num:'85号', team:'摩尔线程',    goals:2, by:[['12.24',1],['12.28',1]]},
+  {name:'杨诗宇', num:'23号', team:'摩尔线程',    goals:2, by:[['12.24',1],['12.28',1]]},
+  {name:'潘开复', num:'',     team:'寒武纪',      goals:1, by:[['12.28',1]]}
+];
 
 // 完整赛程（来自 PDF），alias 统一到 Excel 队名
 const SCHEDULE = [
@@ -264,8 +313,8 @@ const SCHEDULE = [
     {court:'2号场', h:'昕原半导体', a:'摩尔线程', key:'12.24-2'}
   ]},
   {date:'12.28', week:'周一', tag:'小组赛 · 第3轮', matches:[
-    {court:'1号场', h:'昕原半导体', a:'众星微&海光'},
-    {court:'2号场', h:'寒武纪', a:'摩尔线程'}
+    {court:'1号场', h:'昕原半导体', a:'众星微&海光', key:'12.28-1', note:'PDF 记为 众星微&海光联队'},
+    {court:'2号场', h:'寒武纪', a:'摩尔线程', key:'12.28-2', note:'PDF 记为 BANG FC'}
   ]},
   {date:'12.30', week:'周三', tag:'小组赛 · 第4轮', matches:[
     {court:'1号场', h:'昕原半导体', a:'燧原科技', note:'原定 12.31，调整至 12.30'},
@@ -336,7 +385,7 @@ let selected = null;
 function renderKpis(){
   const played = Object.keys(RESULTS).length;
   const goals = Object.values(RESULTS).reduce((s,[a,b])=>s+a+b,0);
-  const totalGroup = SCHEDULE.filter(d=>!d.ko).reduce((s,d)=>s+d.matches.filter(m=>m.h&&m.key).length,0);
+  const totalGroup = SCHEDULE.filter(d=>!d.ko).reduce((s,d)=>s+d.matches.filter(m=>m.h).length,0);
   document.getElementById('kpis').innerHTML = `
     <div class="kpi"><div class="lbl">参赛队伍</div><div class="val">6<small>支</small></div></div>
     <div class="kpi"><div class="lbl">已赛 / 小组赛总场次</div><div class="val">${played}<small>/ ${totalGroup} 场</small></div></div>
@@ -345,7 +394,7 @@ function renderKpis(){
 }
 
 function renderStandings(){
-  document.getElementById('standings-note').textContent = `已统计 ${Object.keys(RESULTS).length} 场 · 共 ${SCHEDULE.filter(d=>!d.ko).reduce((s,d)=>s+d.matches.filter(m=>m.h&&m.key).length,0)} 场小组赛`;
+  document.getElementById('standings-note').textContent = `已统计 ${Object.keys(RESULTS).length} 场 · 共 ${SCHEDULE.filter(d=>!d.ko).reduce((s,d)=>s+d.matches.filter(m=>m.h).length,0)} 场小组赛`;
   document.getElementById('standings-body').innerHTML = STANDINGS.map(([t,s],i)=>{
     const gd = s.gf-s.ga;
     const gdc = gd>0?'pos':gd<0?'neg':'zero';
@@ -364,9 +413,30 @@ function renderStandings(){
     tr.onclick = ()=>{ selected = selected===tr.dataset.team?null:tr.dataset.team; renderAll(); };
   });
   document.getElementById('standings-explain').innerHTML =
-    `<b>队名对照：</b>PDF 赛程中的「BANG FC」即 Excel 中的「寒武纪」，「众星微&海光联队」即「众星微&海光」，本页已统一。<br>
-     <b>当前形势：</b>已完赛 4 场，4 支取胜球队同积 3 分，按净胜球与进球数分列前四；寒武纪已赛 2 场（1 胜 1 负），昕原半导体两连败。剩余 11 场小组赛将决定最终排名。<br>
+    `<b>队名对照：</b>PDF 赛程中的「BANG FC」即「寒武纪」，「众星微&海光联队」即「众星微&海光」，本页已统一。<br>
+     <b>当前形势：</b>已完赛 6 场，众星微&海光与摩尔线程同积 6 分领跑（靠净胜球分列前二）；燧原科技、寒武纪同积 3 分排第 3、4；昕原半导体三连败垫底。剩余 9 场小组赛将决定最终排名。<br>
      <b>赛程调整：</b>原 12.31 两场（昕原半导体 vs 燧原科技、摩尔线程 vs 昆仑芯）已提前至 <b>12.30 周三</b>；半决赛改为交叉对阵：<b>小组第1 vs 小组第4</b>、<b>小组第2 vs 小组第3</b>。`;
+}
+
+function renderScorers(){
+  const sorted = [...SCORERS].sort((a,b)=>b.goals-a.goals || a.name.localeCompare(b.name,'zh'));
+  const named = sorted.reduce((s,p)=>s+p.goals,0);
+  const totalGoals = Object.values(RESULTS).reduce((s,[a,b])=>s+a+b,0);
+  document.getElementById('scorer-note').textContent = `已登记 ${named} 球`;
+  document.getElementById('scorer-body').innerHTML = sorted.map((p,i)=>{
+    const top = i<3;
+    const by = p.by.map(([d,g])=>`${d} ${g}球`).join(' · ');
+    return `<div class="scorer-row${top?' top3':''}">
+      <span class="scorer-rank${top?' medal':''}">${i+1}</span>
+      <div class="scorer-info">
+        <div class="scorer-name">${p.name}${p.num?' <small>'+p.num+'</small>':''}</div>
+        <div class="scorer-team">${p.team} · ${by}</div>
+      </div>
+      <span class="scorer-goals">${p.goals}<small>球</small></span>
+    </div>`;
+  }).join('');
+  document.getElementById('scorer-foot').innerHTML =
+    `得分王：<b>${sorted[0].name}</b>（${sorted[0].goals} 球） · 已登记 ${named}/${totalGoals} 球，另有 ${totalGoals-named} 球未记录进球球员（12.21 众星微&海光第 1 球、12.21 昆仑芯 22 号、12.24 燧原科技 1 球）。`;
 }
 
 function renderSchedule(){
@@ -430,7 +500,7 @@ function renderTeams(){
   }).join('');
 }
 
-function renderAll(){ renderKpis(); renderStandings(); renderSchedule(); renderTeams(); }
+function renderAll(){ renderKpis(); renderStandings(); renderScorers(); renderSchedule(); renderTeams(); }
 
 document.querySelectorAll('.tab').forEach(btn=>{
   btn.onclick = ()=>{
