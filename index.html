@@ -315,10 +315,12 @@ const SCORERS = [
   {name:'吴永祺', num:'24号', team:'众星微&海光', goals:3, by:[['12.21',1],['12.28',2]]},
   {name:'孙杰',   num:'10号', team:'众星微&海光', goals:3, by:[['12.21',1],['12.28',2]]},
   {name:'彭子轩', num:'85号', team:'摩尔线程',    goals:3, by:[['12.24',1],['12.28',1],['12.30',1]]},
+  {name:'曲明镐', num:'',     team:'燧原科技',    goals:2, by:[['12.30',2]]},
   {name:'王承成', num:'',     team:'众星微&海光', goals:2, by:[['12.28',2]]},
   {name:'杨诗宇', num:'23号', team:'摩尔线程',    goals:2, by:[['12.24',1],['12.28',1]]},
   {name:'潘开复', num:'',     team:'寒武纪',      goals:1, by:[['12.28',1]]},
-  {name:'孙海滨', num:'9号',  team:'昕原半导体',  goals:1, by:[['12.30',1]]}
+  {name:'孙海滨', num:'9号',  team:'昕原半导体',  goals:1, by:[['12.30',1]]},
+  {name:'曹顺',   num:'',     team:'燧原科技',    goals:1, by:[['12.30',1]]}
 ];
 
 // 完整赛程（来自 PDF），alias 统一到 Excel 队名
@@ -453,7 +455,7 @@ function renderScorers(){
     </tr>`;
   }).join('');
   document.getElementById('scorer-foot').innerHTML =
-    `<b>说明：</b>得分王 <b>${sorted[0].name}</b>（${sorted[0].goals} 球）。已登记 ${named}/${totalGoals} 球，另有 ${totalGoals-named} 球未记录进球球员：12.21 众星微&海光第 1 球、12.21 昆仑芯 22 号（仅记号码）、12.24 燧原科技 1 球、12.30 燧原科技 3 球、12.30 昆仑芯 22 号（仅记号码）。补齐后我再更新。`;
+    `<b>说明：</b>得分王 <b>${sorted[0].name}</b>（${sorted[0].goals} 球）。已登记 ${named}/${totalGoals} 球，另有 ${totalGoals-named} 球未记录进球球员：12.21 众星微&海光第 1 球、12.21 昆仑芯 22 号（仅记号码）、12.24 燧原科技 1 球、12.30 昆仑芯 22 号（仅记号码）。补齐后我再更新。`;
 }
 
 function renderSchedule(){
