@@ -231,7 +231,6 @@ footer{margin-top:30px;padding-top:18px;border-top:1px solid var(--border);color
     <span><i style="background:var(--surface2);border:1px solid var(--border)"></i>未晋级</span>
     <span>点击球队行可高亮其赛程与战绩</span>
   </div>
-  <div class="note-box" id="standings-explain"></div>
 </div>
 
 <!-- 射手榜 -->
@@ -433,10 +432,6 @@ function renderStandings(){
   document.querySelectorAll('#standings-body tr').forEach(tr=>{
     tr.onclick = ()=>{ selected = selected===tr.dataset.team?null:tr.dataset.team; renderAll(); };
   });
-  document.getElementById('standings-explain').innerHTML =
-    `<b>队名对照：</b>PDF 赛程中的「BANG FC」即「寒武纪」，「众星微&海光联队」即「众星微&海光」，本页已统一。<br>
-     <b>当前形势：</b>已完赛 8 场，摩尔线程 2 胜 1 平积 7 分登顶；众星微&海光、燧原科技同积 6 分紧随其后，寒武纪积 3 分列第 4；昆仑芯 1 平积 1 分，昕原半导体四连败垫底。剩余 7 场小组赛将决定最终排名。<br>
-     <b>赛程调整：</b>原 12.31 两场（昕原半导体 vs 燧原科技、摩尔线程 vs 昆仑芯）已提前至 <b>12.30 周三</b>；半决赛改为交叉对阵：<b>小组第1 vs 小组第4</b>、<b>小组第2 vs 小组第3</b>。`;
 }
 
 function renderScorers(){
